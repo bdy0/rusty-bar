@@ -2,6 +2,7 @@ use x11rb::COPY_DEPTH_FROM_PARENT;
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::ConnectionExt as _;
 use x11rb::protocol::xproto::*;
+use x11rb::wrapper::ConnectionExt as _;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (conn, screen_num) = x11rb::connect(None)?;
@@ -27,6 +28,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         WindowClass::INPUT_OUTPUT,
         0,
         &win_aux,
+    )?;
+
+    conn.change_property32(
+        PropMode::REPLACE,
+        win_id,
+        intern_atom(&conn, true, b"_NET_WM_WINDOW_TYPE")?
+            .reply()?
+            .atom,
+        AtomEnum::ATOM,
+        &[intern_atom(&conn, true, b"_NET_WM_WINDOW_TYPE_DOCK")?
+            .reply()?
+            .atom],
     )?;
 
     conn.map_window(win_id)?;

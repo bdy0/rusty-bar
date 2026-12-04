@@ -4,13 +4,14 @@ use toml::Table;
 
 pub struct Config {
     pub bar_height: u16,
+    pub monitor: i8,
 }
 
 pub fn load_config() -> Result<Config, std::io::Error> {
     //TODO: open the config from the config dir
 
-    //TODO: create the config if it doesnt exist
-    const DEFAULT_CONFIG: &str = "bar_height = 20";
+    const DEFAULT_CONFIG: &str = r#"bar_height = 20
+monitor = "Auto""#;
 
     let mut contents = fs::read_to_string("config.toml");
 
@@ -26,10 +27,21 @@ pub fn load_config() -> Result<Config, std::io::Error> {
         .parse::<Table>()
         .map_err(std::io::Error::other)?;
 
+    let monitor_num = contents["monitor"]
+        .as_str()
+        .ok_or(std::io::Error::other("could not parse monitor"))?;
+
+    let monitor_num: i8 = match monitor_num {
+        "Auto" => 0,
+        "All" => -1,
+        _ => monitor_num.parse().unwrap(),
+    };
+
     let config = Config {
         bar_height: contents["bar_height"]
             .as_integer()
             .ok_or(std::io::Error::other("could not parse bar_height"))? as u16,
+        monitor: monitor_num,
     };
 
     Ok(config)

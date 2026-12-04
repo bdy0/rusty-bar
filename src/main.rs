@@ -11,22 +11,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (conn, screen_num) = x11rb::connect(None)?;
     let screen = &conn.setup().roots[screen_num];
 
-    let win_id = conn.generate_id()?;
-    let win_aux = CreateWindowAux::new().background_pixel(screen.white_pixel);
+    let config = load_config()?;
 
+    let win_aux = CreateWindowAux::new().background_pixel(screen.black_pixel);
+
+    //TODO: handle All monitors
     let screen_resources = &conn.randr_get_screen_resources(screen.root)?.reply()?;
     let crtc_info = &conn
-        .randr_get_crtc_info(screen_resources.crtcs[0], screen_resources.timestamp)?
+        .randr_get_crtc_info(
+            screen_resources.crtcs[config.monitor as usize],
+            screen_resources.timestamp,
+        )?
         .reply()?;
 
-    let config = load_config()?;
+    let win_id = conn.generate_id()?;
 
     conn.create_window(
         COPY_DEPTH_FROM_PARENT,
         win_id,
         screen.root,
-        0,
-        0,
+        crtc_info.x,
+        crtc_info.y,
         crtc_info.width,
         config.bar_height,
         0,

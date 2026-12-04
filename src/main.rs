@@ -1,8 +1,11 @@
+use config::load_config;
 use x11rb::COPY_DEPTH_FROM_PARENT;
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::ConnectionExt as _;
 use x11rb::protocol::xproto::*;
 use x11rb::wrapper::ConnectionExt as _;
+
+mod config;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (conn, screen_num) = x11rb::connect(None)?;
@@ -16,6 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .randr_get_crtc_info(screen_resources.crtcs[0], screen_resources.timestamp)?
         .reply()?;
 
+    let config = load_config()?;
+
     conn.create_window(
         COPY_DEPTH_FROM_PARENT,
         win_id,
@@ -23,7 +28,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         0,
         0,
         crtc_info.width,
-        120,
+        config.bar_height,
         0,
         WindowClass::INPUT_OUTPUT,
         0,

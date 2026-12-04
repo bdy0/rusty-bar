@@ -1,4 +1,5 @@
 use config::load_config;
+use window::create_bar;
 use x11rb::COPY_DEPTH_FROM_PARENT;
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::ConnectionExt as _;
@@ -6,6 +7,7 @@ use x11rb::protocol::xproto::*;
 use x11rb::wrapper::ConnectionExt as _;
 
 mod config;
+mod window;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (conn, screen_num) = x11rb::connect(None)?;
@@ -24,7 +26,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )?
         .reply()?;
 
-    let win_id = conn.generate_id()?;
+    let win_id = create_bar(&conn, screen.root, crtc_info, config, &win_aux);
+
+    /*let win_id = conn.generate_id()?;
 
     conn.create_window(
         COPY_DEPTH_FROM_PARENT,
@@ -52,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .atom],
     )?;
 
-    conn.map_window(win_id)?;
+    conn.map_window(win_id)?;*/
     conn.flush()?;
 
     loop {

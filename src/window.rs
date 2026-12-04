@@ -9,7 +9,7 @@ pub fn create_bar(
     conn: &x11rb::rust_connection::RustConnection,
     root: Window,
     crtc_info: &GetCrtcInfoReply,
-    config: Config,
+    config: &Config,
     win_aux: &CreateWindowAux,
 ) -> Result<u32, Box<dyn std::error::Error>> {
     let win_id = conn.generate_id()?;

@@ -1,10 +1,8 @@
 use config::load_config;
 use window::create_bar;
-use x11rb::COPY_DEPTH_FROM_PARENT;
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::ConnectionExt as _;
 use x11rb::protocol::xproto::*;
-use x11rb::wrapper::ConnectionExt as _;
 
 mod config;
 mod window;
@@ -17,16 +15,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let win_aux = CreateWindowAux::new().background_pixel(screen.black_pixel);
 
-    //TODO: handle All monitors
-    let screen_resources = &conn.randr_get_screen_resources(screen.root)?.reply()?;
-    let crtc_info = &conn
-        .randr_get_crtc_info(
-            screen_resources.crtcs[config.monitor as usize],
-            screen_resources.timestamp,
-        )?
-        .reply()?;
+    let mut win_id: Vec<u32> = Vec::new();
 
-    let win_id = create_bar(&conn, screen.root, crtc_info, config, &win_aux);
+    let screen_resources = &conn.randr_get_screen_resources(screen.root)?.reply()?;
+
+    if config.monitor != -1 {
+        let crtc_info = &conn
+            .randr_get_crtc_info(
+                screen_resources.crtcs[config.monitor as usize],
+                screen_resources.timestamp,
+            )?
+            .reply()?;
+
+        win_id[0] = create_bar(&conn, screen.root, crtc_info, &config, &win_aux)?;
+    } else {
+        //all monitors
+        for monitor in 0..screen_resources.crtcs.len() {
+            let crtc_info = &conn
+                .randr_get_crtc_info(screen_resources.crtcs[monitor], screen_resources.timestamp)?
+                .reply()?;
+
+            if crtc_info.width == 0 && crtc_info.height == 0 {
+                continue;
+            }
+
+            win_id.push(create_bar(
+                &conn,
+                screen.root,
+                crtc_info,
+                &config,
+                &win_aux,
+            )?);
+        }
+    }
 
     /*let win_id = conn.generate_id()?;
 

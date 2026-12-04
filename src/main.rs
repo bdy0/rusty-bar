@@ -27,7 +27,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )?
             .reply()?;
 
-        win_id[0] = create_bar(&conn, screen.root, crtc_info, &config, &win_aux)?;
+        win_id.push(create_bar(
+            &conn,
+            screen.root,
+            crtc_info,
+            &config,
+            &win_aux,
+        )?);
     } else {
         //all monitors
         for monitor in 0..screen_resources.crtcs.len() {

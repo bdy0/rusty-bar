@@ -5,13 +5,15 @@ use toml::Table;
 pub struct Config {
     pub bar_height: u16,
     pub monitor: i8,
+    pub font: String,
 }
 
 pub fn load_config() -> Result<Config, std::io::Error> {
     //TODO: open the config from the config dir
 
     const DEFAULT_CONFIG: &str = r#"bar_height = 20
-monitor = "Auto""#;
+monitor = "Auto"
+font = "fixed"#;
 
     let mut contents = fs::read_to_string("config.toml");
 
@@ -37,11 +39,17 @@ monitor = "Auto""#;
         _ => monitor_num.parse().unwrap(),
     };
 
+    let font_name = contents["font"]
+        .as_str()
+        .ok_or(std::io::Error::other("could not parse font"))?
+        .to_string();
+
     let config = Config {
         bar_height: contents["bar_height"]
             .as_integer()
             .ok_or(std::io::Error::other("could not parse bar_height"))? as u16,
         monitor: monitor_num,
+        font: font_name,
     };
 
     Ok(config)

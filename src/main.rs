@@ -62,7 +62,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let text = "Hello world";
 
-    conn.open_font(font, b"fixed")?;
+    conn.open_font(font, config.font.as_bytes())?;
 
     let gc = conn.generate_id()?;
     let values = CreateGCAux::default()

@@ -1,6 +1,7 @@
 use config::load_config;
 use window::create_bar;
 use x11rb::connection::Connection;
+use x11rb::protocol::Event;
 use x11rb::protocol::randr::ConnectionExt as _;
 use x11rb::protocol::xproto::*;
 
@@ -13,7 +14,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let config = load_config()?;
 
-    let win_aux = CreateWindowAux::new().background_pixel(screen.black_pixel);
+    let win_aux = CreateWindowAux::new()
+        .background_pixel(screen.black_pixel)
+        .event_mask(EventMask::EXPOSURE);
 
     let mut win_id: Vec<u32> = Vec::new();
 
@@ -55,11 +58,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    let font = conn.generate_id()?;
+
+    let text = "Hello world";
+
+    conn.open_font(font, b"fixed")?;
+
+    let gc = conn.generate_id()?;
+    let values = CreateGCAux::default()
+        .foreground(screen.white_pixel)
+        .background(screen.black_pixel)
+        .font(font);
+
+    conn.create_gc(gc, screen.root, &values)?;
+
+    conn.close_font(font)?;
+
     conn.flush()?;
 
     loop {
-        println!("Event: {:?}", conn.wait_for_event()?);
-    }
+        let event = conn.wait_for_event()?;
+        println!("Event: {:?}", event);
 
+        match event {
+            Event::Expose(_) => {
+                conn.image_text8(win_id[0], gc, 10, 10, text.as_bytes())?;
+                conn.flush()?;
+            }
+            _ => {}
+        }
+    }
     //Ok(())
 }

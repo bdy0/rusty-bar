@@ -1,4 +1,4 @@
-use crate::config::Config;
+use crate::config::{BarPosition, Config};
 use x11rb::COPY_DEPTH_FROM_PARENT;
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::GetCrtcInfoReply;
@@ -14,12 +14,18 @@ pub fn create_bar(
 ) -> Result<u32, Box<dyn std::error::Error>> {
     let win_id = conn.generate_id()?;
 
+    let mut y: i16 = crtc_info.y;
+
+    if config.bar_pos == BarPosition::Bottom {
+        y = crtc_info.height as i16 - y;
+    }
+
     conn.create_window(
         COPY_DEPTH_FROM_PARENT,
         win_id,
         root,
         crtc_info.x,
-        crtc_info.y,
+        y,
         crtc_info.width,
         config.bar_height,
         0,

@@ -2,7 +2,15 @@ use std::fs;
 use std::io::Write;
 use toml::Table;
 
+//NOTE: consider adding Left and Right
+#[derive(PartialEq)]
+pub enum BarPosition {
+    Top,
+    Bottom,
+}
+
 pub struct Config {
+    pub bar_pos: BarPosition,
     pub bar_height: u16,
     pub monitor: i8,
     pub font: String,
@@ -11,7 +19,8 @@ pub struct Config {
 pub fn load_config() -> Result<Config, std::io::Error> {
     //TODO: open the config from the config dir
 
-    const DEFAULT_CONFIG: &str = r#"bar_height = 20
+    const DEFAULT_CONFIG: &str = r#"bar_position = "Top"
+bar_height = 20
 monitor = "Auto"
 font = "fixed"#;
 
@@ -29,6 +38,16 @@ font = "fixed"#;
         .parse::<Table>()
         .map_err(std::io::Error::other)?;
 
+    let bar_position_str = contents["bar_position"]
+        .as_str()
+        .ok_or(std::io::Error::other("could not parse bar_position"))?;
+
+    let bar_position: BarPosition = match bar_position_str {
+        "Top" => BarPosition::Top,
+        "Bottom" => BarPosition::Bottom,
+        _ => BarPosition::Top,
+    };
+
     let monitor_num = contents["monitor"]
         .as_str()
         .ok_or(std::io::Error::other("could not parse monitor"))?;
@@ -45,6 +64,7 @@ font = "fixed"#;
         .to_string();
 
     let config = Config {
+        bar_pos: bar_position,
         bar_height: contents["bar_height"]
             .as_integer()
             .ok_or(std::io::Error::other("could not parse bar_height"))? as u16,

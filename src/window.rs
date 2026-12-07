@@ -1,9 +1,37 @@
 use crate::config::{BarPosition, Config};
 use x11rb::COPY_DEPTH_FROM_PARENT;
 use x11rb::connection::Connection;
+use x11rb::protocol::randr::ConnectionExt as RandrConn;
 use x11rb::protocol::randr::GetCrtcInfoReply;
+use x11rb::protocol::randr::GetScreenResourcesReply;
 use x11rb::protocol::xproto::*;
 use x11rb::wrapper::ConnectionExt as _;
+
+pub struct Monitor {
+    pub bar_id: u32,
+    pub crtc_id: u32,
+    pub time_id: u32,
+}
+
+pub fn is_crtc_valid(
+    conn: &x11rb::rust_connection::RustConnection,
+    id: u32,
+    screen_resources: &GetScreenResourcesReply,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let crtc_info = &conn
+        .randr_get_crtc_info(id, screen_resources.timestamp)?
+        .reply()?;
+
+    if crtc_info.width != 0
+        && crtc_info.height != 0
+        && !crtc_info.outputs.is_empty()
+        && crtc_info.mode != 0
+    {
+        Ok(true)
+    } else {
+        Ok(false)
+    }
+}
 
 pub fn create_bar(
     conn: &x11rb::rust_connection::RustConnection,

@@ -14,6 +14,7 @@ pub struct Config {
     pub bar_height: u16,
     pub monitor: i8,
     pub font: String,
+    pub time_format: String,
 }
 
 pub fn load_config() -> Result<Config, std::io::Error> {
@@ -22,7 +23,9 @@ pub fn load_config() -> Result<Config, std::io::Error> {
     const DEFAULT_CONFIG: &str = r#"bar_position = "Top"
 bar_height = 20
 monitor = "Auto"
-font = "fixed"#;
+font = "fixed
+#elements
+time_format = "%H:%M:%S %d.%m.%Y""#;
 
     let mut contents = fs::read_to_string("config.toml");
 
@@ -70,6 +73,10 @@ font = "fixed"#;
             .ok_or(std::io::Error::other("could not parse bar_height"))? as u16,
         monitor: monitor_num,
         font: font_name,
+        time_format: contents["time_format"]
+            .as_str()
+            .ok_or(std::io::Error::other("could not parse time_format"))?
+            .to_string(),
     };
 
     Ok(config)

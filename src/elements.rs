@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::window::is_crtc_valid;
+use crate::window::Monitor;
 use chrono::{DateTime, Local};
 use x11rb::protocol::randr::ConnectionExt;
 use x11rb::protocol::randr::GetScreenResourcesReply;
@@ -25,8 +25,7 @@ pub fn draw_date_time(
     conn: &x11rb::rust_connection::RustConnection,
     config: &Config,
     screen_resources: &GetScreenResourcesReply,
-    crtc_id: u32,
-    id: u32,
+    monitor: &Monitor,
     gc: u32,
     font: u32,
     font_height: i16,
@@ -35,12 +34,8 @@ pub fn draw_date_time(
 
     let str = date_time.format(&config.time_format).to_string();
 
-    if !is_crtc_valid(conn, crtc_id, screen_resources)? {
-        return Ok(());
-    }
-
     let cur_bar_width = &conn
-        .randr_get_crtc_info(crtc_id, screen_resources.timestamp)?
+        .randr_get_crtc_info(monitor.crtc_id, screen_resources.timestamp)?
         .reply()?
         .width;
 
@@ -51,9 +46,10 @@ pub fn draw_date_time(
 
     let width = (*cur_bar_width as i16 - width) / 2;
 
-    let height = config.bar_height as i16 - font_height / 2;
+    let height = config.bar_height as i16 / 2 - font_height / 2;
 
-    conn.image_text8(id, gc, width, height, str.as_bytes())?;
+    conn.image_text8(monitor.bar_id, gc, width, height, str.as_bytes())?;
 
+    println!("Drawn date_time successfully!");
     Ok(())
 }

@@ -20,12 +20,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .background_pixel(screen.black_pixel)
         .event_mask(EventMask::EXPOSURE);
 
-    //let mut win_id: Vec<u32> = Vec::new();
     let mut monitors: Vec<Monitor> = Vec::new();
 
     let screen_resources = &conn.randr_get_screen_resources(screen.root)?.reply()?;
 
     if config.monitor != -1 {
+        //single monitor (config.monitor)
         let cur_crtc_id = screen_resources.crtcs[config.monitor as usize];
 
         let crtc_info = &conn
@@ -42,21 +42,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         //all monitors
         for monitor in 0..screen_resources.crtcs.len() {
-            /*let crtc_info = &conn
-                .randr_get_crtc_info(screen_resources.crtcs[monitor], screen_resources.timestamp)?
-                .reply()?;
-
-            if !is_crtc_valid(&conn, screen_resources.crtcs[monitor], screen_resources)? {
-                continue;
-            }
-
-            win_id.push(create_bar(
-                &conn,
-                screen.root,
-                crtc_info,
-                &config,
-                &win_aux,
-            )?);*/
             let cur_crtc_id = screen_resources.crtcs[monitor];
 
             if !is_crtc_valid(&conn, cur_crtc_id, screen_resources)? {
@@ -92,8 +77,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     conn.create_gc(gc, screen.root, &values)?;
 
-    //conn.close_font(font)?;
-
     conn.flush()?;
 
     loop {
@@ -102,19 +85,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         match event {
             Event::Expose(_) => {
-                //conn.image_text8(*id, gc, 10, 10, text.as_bytes())?;
-                for monitor in 0..monitors.len() {
+                for monitor in &monitors {
                     draw_date_time(
                         &conn,
                         &config,
                         screen_resources,
-                        monitors[monitor].crtc_id,
-                        monitors[monitor].bar_id,
+                        monitor,
                         gc,
                         font,
                         font_height,
                     )?;
-                    println!("drawn");
                 }
                 conn.flush()?;
             }

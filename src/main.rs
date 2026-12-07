@@ -17,7 +17,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = load_config()?;
 
     let win_aux = CreateWindowAux::new()
-        .background_pixel(screen.black_pixel)
+        .background_pixel(config.bar_col)
         .event_mask(EventMask::EXPOSURE);
 
     let mut monitors: Vec<Monitor> = Vec::new();
@@ -37,7 +37,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         monitors.push(Monitor {
             bar_id: cur_bar_id,
             crtc_id: cur_crtc_id,
-            time_id: 0,
         });
     } else {
         //all monitors
@@ -57,7 +56,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             monitors.push(Monitor {
                 bar_id: cur_bar_id,
                 crtc_id: cur_crtc_id,
-                time_id: 0,
             });
         }
     }
@@ -71,8 +69,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let gc = conn.generate_id()?;
     let values = CreateGCAux::default()
-        .foreground(screen.white_pixel)
-        .background(screen.black_pixel)
+        .foreground(config.font_col)
+        .background(config.bar_col)
         .font(font);
 
     conn.create_gc(gc, screen.root, &values)?;

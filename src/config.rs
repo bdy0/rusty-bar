@@ -12,8 +12,10 @@ pub enum BarPosition {
 pub struct Config {
     pub bar_pos: BarPosition,
     pub bar_height: u16,
+    pub bar_col: u32,
     pub monitor: i8,
     pub font: String,
+    pub font_col: u32,
     pub time_format: String,
 }
 
@@ -22,8 +24,10 @@ pub fn load_config() -> Result<Config, std::io::Error> {
 
     const DEFAULT_CONFIG: &str = r#"bar_position = "Top"
 bar_height = 20
+bar_color = 0xFFFFFF
 monitor = "Auto"
-font = "fixed
+font = "fixed"
+font_color = 0x000000
 #elements
 time_format = "%H:%M:%S %d.%m.%Y""#;
 
@@ -71,8 +75,14 @@ time_format = "%H:%M:%S %d.%m.%Y""#;
         bar_height: contents["bar_height"]
             .as_integer()
             .ok_or(std::io::Error::other("could not parse bar_height"))? as u16,
+        bar_col: contents["bar_color"]
+            .as_integer()
+            .ok_or(std::io::Error::other("could not parse bar_color"))? as u32,
         monitor: monitor_num,
         font: font_name,
+        font_col: contents["font_color"]
+            .as_integer()
+            .ok_or(std::io::Error::other("could not parse font_color"))? as u32,
         time_format: contents["time_format"]
             .as_str()
             .ok_or(std::io::Error::other("could not parse time_format"))?

@@ -10,6 +10,8 @@ use x11rb::wrapper::ConnectionExt as _;
 pub struct Monitor {
     pub bar_id: u32,
     pub crtc_id: u32,
+    pub width: u16,
+    pub height: u16,
 }
 
 pub fn is_crtc_valid(

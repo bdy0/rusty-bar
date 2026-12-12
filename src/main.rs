@@ -1,5 +1,7 @@
 use config::load_config;
 use elements::draw_date_time;
+use std::thread;
+use std::time::Duration;
 use window::{Monitor, create_bar, is_crtc_valid};
 use x11rb::connection::Connection;
 use x11rb::protocol::Event;
@@ -37,6 +39,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         monitors.push(Monitor {
             bar_id: cur_bar_id,
             crtc_id: cur_crtc_id,
+            width: crtc_info.width,
+            height: crtc_info.height,
         });
     } else {
         //all monitors
@@ -56,6 +60,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             monitors.push(Monitor {
                 bar_id: cur_bar_id,
                 crtc_id: cur_crtc_id,
+                width: crtc_info.width,
+                height: crtc_info.height,
             });
         }
     }
@@ -64,8 +70,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     conn.open_font(font, config.font.as_bytes())?;
 
-    let font_height = conn.query_font(font)?.reply()?;
-    let font_height = font_height.font_ascent + font_height.font_descent;
+    let font_info = conn.query_font(font)?.reply()?;
+    //let font_height = font_height.font_ascent + font_height.font_descent;
 
     let gc = conn.generate_id()?;
     let values = CreateGCAux::default()
@@ -77,27 +83,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     conn.flush()?;
 
+    //NOTE: optimize this
     loop {
-        let event = conn.wait_for_event()?;
+        let event = conn.poll_for_event()?;
         println!("Event: {:?}", event);
 
-        match event {
-            Event::Expose(_) => {
-                for monitor in &monitors {
-                    draw_date_time(
-                        &conn,
-                        &config,
-                        screen_resources,
-                        monitor,
-                        gc,
-                        font,
-                        font_height,
-                    )?;
-                }
-                conn.flush()?;
-            }
-            _ => {}
+        for monitor in &monitors {
+            draw_date_time(&conn, &config, monitor, gc, font, &font_info)?;
         }
+        conn.flush()?;
+
+        std::thread::sleep(Duration::from_secs(1));
     }
     //Ok(())
 }

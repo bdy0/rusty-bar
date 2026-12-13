@@ -31,10 +31,42 @@ font_color = 0x000000
 #elements
 time_format = "%H:%M:%S %d.%m.%Y""#;
 
-    let mut contents = fs::read_to_string("config.toml");
+    let user_name: String;
+
+    //obtaining the username
+    {
+        let proc_status = fs::read_to_string("/proc/self/status")?;
+
+        let uid = proc_status
+            .lines()
+            .find(|line| line.starts_with("Uid:"))
+            .ok_or(std::io::Error::other("Could not find users Uid!"))?
+            .split_whitespace()
+            .nth(2)
+            .ok_or(std::io::Error::other("Could not find users Uid!"))?;
+
+        user_name = fs::read_to_string("/etc/passwd")?
+            .lines()
+            .find(|line| line.split(':').nth(2) == Some(uid))
+            .ok_or(std::io::Error::other(
+                "Could not find username in /etc/passwd!",
+            ))?
+            .split(':')
+            .next()
+            .ok_or(std::io::Error::other(
+                "Could not find username in /etc/passwd!",
+            ))?
+            .to_string();
+    }
+
+    let config_dir = format!("/home/{user_name}/.config/rusty_bar");
+    let config_path = format!("{config_dir}/config.toml");
+
+    let mut contents = fs::read_to_string(&config_path);
 
     if contents.is_err() {
-        let mut file = fs::File::create("config.toml")?;
+        fs::create_dir_all(&config_dir)?;
+        let mut file = fs::File::create(&config_path)?;
         file.write_all(DEFAULT_CONFIG.as_bytes())?;
 
         contents = Ok(String::from(DEFAULT_CONFIG));

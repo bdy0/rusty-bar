@@ -20,8 +20,6 @@ pub struct Config {
 }
 
 pub fn load_config() -> Result<Config, std::io::Error> {
-    //TODO: open the config from the config dir
-
     const DEFAULT_CONFIG: &str = r#"bar_position = "Top"
 bar_height = 20
 bar_color = 0xFFFFFF

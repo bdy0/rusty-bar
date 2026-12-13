@@ -11,6 +11,26 @@ Rusty bar is a basic status bar for X11 written in Rust, that can be configured 
  - TTF support
  - more bar widgets (cpuinfo, meminfo, tray, workspaces)
 
+## Config
+Config is saved in /home/{user}/.config/rusty_bar. It is generated automatically.
+
+bar_position:
+ - "Top"
+ - "Bottom"
+
+bar_color: (8 bit color)
+
+monitor:
+ - "Auto" (the default xrandr monitor)
+ - "All" (all monitors)
+ - monitor id (first number from xrandr --listmonitors)
+
+font: (an X11 font)
+
+font_color: (also 8bit color)
+
+time_format: (see [format specifiers](https://docs.rs/chrono/latest/chrono/format/strftime/index.html))
+
 ## Dependencies
  - x11rb
  - chrono
